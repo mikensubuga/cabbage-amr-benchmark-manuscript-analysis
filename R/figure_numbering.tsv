@@ -1,0 +1,18 @@
+kind	number	folder	stem	title
+main	1	data	Fig1_study_design	Study design
+main	2	fig2	Fig2_overview	Overview of the benchmark
+main	3	main_representation	Fig_representation	Gene content suffices for acquired but not mutational resistance
+main	4	main_markers	Fig_markers	Models select known resistance determinants when the representation encodes the mechanism
+main	5	fig5	Fig5_catalogue	Machine learning and curated catalogues
+main	6	main_clinical_breakpoint	Fig_clinical_breakpoint	Clinical error rates and persistent errors at the breakpoint
+main	7	main_limits	Fig_limits	What limits prediction on unseen strains
+supp	1	supp/figS_label_sources	FigS_label_sources	Composition of the benchmark data
+supp	2	supp/figS_paired_differences	FigS_paired_differences	Paired differences between representations
+supp	3	supp/figS_representation_by_species	FigS_representation_by_species	Unitigs versus gene copy number by species
+supp	4	supp/figS_marker_stability	FigS_marker_stability	Marker stability across strain-grouped folds
+supp	5	supp/figS_marker_identity	FigS_marker_identity	What Kover selects on unseen strains
+supp	6	supp/figS_shap_agreement	FigS_shap_agreement	Agreement between LightGBM SHAP values and Kover rules
+supp	7	supp/figS_breakpoint_robustness	FigS_breakpoint_robustness	Robustness of the concentration of persistent errors at the breakpoint
+supp	8	supp/figS_breakpoint_extra	FigS_breakpoint_extra	Persistent errors, predicted probability and ResFinder calls by MIC position
+supp	9	supp/figS_borderline_training	FigS_borderline_training	Training without borderline isolates
+supp	10	supp/figS_learning_curves	FigS_learning_curves	Learning curves on unseen strains
