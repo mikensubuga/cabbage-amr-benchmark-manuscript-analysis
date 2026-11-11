@@ -31,6 +31,7 @@ without it.
 | Table 1 | `scripts/63_table1_datasets.py` → `manuscript_tables/Table1_datasets.tsv` |
 | Supplementary Data 1 (cohorts, genetic basis of resistance) | `scripts/32_supp_table_cohorts.py` → `manuscript_tables/Supplementary_Data_1_cohorts.xlsx` |
 | Supplementary Data 2 (candidate markers) | `scripts/47_supp_data_candidate_markers.py` → `manuscript_tables/Supplementary_Data_2_candidate_markers.xlsx` |
+| Source Data (data plotted in every figure panel) | `scripts/64_source_data.py` → `manuscript_tables/Source_Data.xlsx`, one sheet per panel, exported by `save_figure()` as each figure is drawn |
 | Fig. 1 | study-design drawing, `data/Fig1_study_design.png` (not generated) |
 | Fig. 2 | `R/fig2_overview.R` |
 | Fig. 3 | `R/main_fig_representation.R` |

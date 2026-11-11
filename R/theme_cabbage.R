@@ -58,7 +58,8 @@ theme_cabbage <- function(base_size = 7) {
           plot.background = element_rect(fill = "white", colour = NA))
 }
 
-# Save an assembled figure as <dir>/<name>.png|.svg|.pdf (the panels and panel_sizes arguments are accepted and ignored).
+# Save an assembled figure as <dir>/<name>.png|.svg|.pdf and export the data of each panel in `panels` (named by its
+# letter) for the Source Data file. panel_sizes is accepted and ignored.
 # Journal style: no titles or subtitles on figures; panels carry only their letter (a, b, ...). The text that used to
 # sit in subtitles lives in manuscript/figure_legends.md. Set options(cabbage.keep_titles = TRUE) for working drafts.
 strip_titles <- function(p) {
@@ -88,6 +89,7 @@ save_figure <- function(fig, panels, dir, name, width, height, panel_sizes = lis
                                       name, paste(unique(dropped), collapse = " | ")))
   }
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+  export_source_data(fig, panels, name)
   fig <- strip_titles(fig)
   panels <- lapply(panels, strip_titles)
   if (height > 247) warning(sprintf("%s is %d mm tall; Nature-family pages allow about 247 mm", name, height))
@@ -97,4 +99,56 @@ save_figure <- function(fig, panels, dir, name, width, height, panel_sizes = lis
   ggsave(svg, fig, width = width, height = height, units = "mm", device = svglite::svglite)
   svg_to_pdf(svg)
   invisible(NULL)
+}
+
+# ---- Source Data -------------------------------------------------------------------------------------------------
+# For each panel, write the data of every plotted layer to build/source_data/<name>/<panel>__<k>__<geom>.tsv, keeping the
+# columns the plot maps (aesthetics and facets). scripts/64_source_data.py assembles them into one workbook.
+# Called by save_figure(); a figure saved without panels is exported as a single panel.
+source_data_frames <- function(p) {
+  if (inherits(p, "patchwork")) {
+    subs <- p$patches$plots
+    base <- p; class(base) <- setdiff(class(base), "patchwork"); base$patches <- NULL
+    return(c(source_data_frames(base), unlist(lapply(subs, source_data_frames), recursive = FALSE)))
+  }
+  if (!inherits(p, "ggplot")) return(list())
+  vars_of <- function(m) unique(unlist(lapply(m, function(q) {
+    e <- if (rlang::is_quosure(q)) rlang::quo_get_expr(q) else q
+    if (is.language(e)) all.vars(e) else character()
+  })))
+  facet_vars <- tryCatch(unique(c(names(p$facet$params$facets), names(p$facet$params$rows), names(p$facet$params$cols))),
+                         error = function(e) character())
+  out <- list()
+  for (l in p$layers) tryCatch({
+    d <- l$layer_data(p$data)
+    if (is.data.frame(d) && nrow(d) > 0) {
+    ids <- c("species", "antibiotic", "drug", "cohort", "sample_id", "feature")  # identify each row even if unmapped
+    keep <- intersect(c(ids, facet_vars, vars_of(if (isTRUE(l$inherit.aes)) c(p$mapping, l$mapping) else l$mapping),
+                        names(l$aes_params)), names(d))
+    keep <- keep[vapply(d[keep], is.atomic, logical(1))]
+    deco <- c("xmin", "xmax", "ymin", "ymax", "xintercept", "yintercept")  # background bands and reference lines
+    if (length(keep) && !all(keep %in% deco))
+      out[[length(out) + 1]] <- list(geom = sub("^Geom", "", class(l$geom)[1]), data = unique(as.data.frame(d)[, keep, drop = FALSE]))
+    }
+  }, error = function(e) warning("source data: skipped a ", class(l$geom)[1], " layer: ", conditionMessage(e)))
+  out
+}
+export_source_data <- function(fig, panels, name) {
+  dir <- file.path("build/source_data", name)
+  unlink(dir, recursive = TRUE); dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+  if (!length(panels)) panels <- list(fig)
+  if (is.null(names(panels))) names(panels) <- ""
+  for (i in seq_along(panels)) {
+    tag <- names(panels)[i]
+    frames <- source_data_frames(panels[[i]])
+    seen <- list()
+    for (k in seq_along(frames)) {
+      d <- frames[[k]]$data
+      if (any(vapply(seen, identical, logical(1), d))) next
+      seen[[length(seen) + 1]] <- d
+      d[] <- lapply(d, function(v) if (is.factor(v) || is.character(v)) gsub("[\r\n\t]+", " ", as.character(v)) else v)
+      write.table(d, file.path(dir, sprintf("%s__%02d__%s.tsv", tag, k, frames[[k]]$geom)), sep = "\t", row.names = FALSE,
+                  quote = FALSE, na = "")
+    }
+  }
 }

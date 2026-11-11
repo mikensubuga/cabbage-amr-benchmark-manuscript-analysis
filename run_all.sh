@@ -56,5 +56,6 @@ for r in fig2_overview main_fig_representation main_fig_markers fig5_catalogue m
   step "$RS" "R/$r.R"
 done
 step "$PY" scripts/export_numbered_figures.py
+step "$PY" scripts/64_source_data.py
 rm -rf build
 echo "done: figures/, manuscript_tables/, tables/"

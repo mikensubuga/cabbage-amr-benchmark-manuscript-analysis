@@ -41,4 +41,5 @@ p <- strip_titles(p)  # journal style: description in manuscript/figure_legends.
 dir.create("build/supp/figS_marker_stability", recursive = TRUE, showWarnings = FALSE)
 ggsave(sprintf("build/supp/figS_marker_stability/FigS_marker_stability%s.png", if (model_sel == "kover") "" else "_kover_bound"), p, width = 180, height = 105, units = "mm", dpi = 300, bg = "white", device = ragg::agg_png)
 ggsave(sprintf("build/supp/figS_marker_stability/FigS_marker_stability%s.svg", if (model_sel == "kover") "" else "_kover_bound"), p, width = 180, height = 105, units = "mm", device = svglite::svglite)
+if (model_sel == "kover") export_source_data(p, list(), "FigS_marker_stability")
 cat("saved\n")

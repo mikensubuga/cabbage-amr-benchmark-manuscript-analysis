@@ -121,6 +121,6 @@ pall <- pall + guides(shape = guide_legend(order = 2, override.aes = list(fill =
 fig <- pd / (pall | (pb + theme(legend.position = "none")) / pc + plot_layout(heights = c(1.5, 1))) +
   plot_layout(heights = c(1, 1.25)) +
   plot_annotation(tag_levels = "a") & theme(plot.tag = element_text(face = "bold", size = 8))
-save_figure(fig, list(a = pd, b = pall, c = pb, d = pc), "build/fig2", "Fig2_overview", width = 180, height = 215,
+save_figure(fig, list(a = pd_inner, b = pall, c = pb, d = pc), "build/fig2", "Fig2_overview", width = 180, height = 215,
             panel_sizes = list(a = c(180, 95), b = c(90, 110), c = c(90, 75), d = c(90, 55)))
 cat("saved\n")
