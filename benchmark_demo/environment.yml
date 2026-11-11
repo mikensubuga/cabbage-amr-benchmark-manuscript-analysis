@@ -1,0 +1,14 @@
+# Training environment of the benchmark (Methods): Python 3.10, scikit-learn 1.7.2, LightGBM 4.6.0, pandas 2.3.3.
+# conda env create -f environment.yml   (conda-forge's LightGBM includes the OpenMP runtime it needs on macOS)
+name: cabbage-benchmark-demo
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - scikit-learn=1.7.2
+  - lightgbm=4.6.0
+  - pandas=2.3.3
+  - scipy
+  - pyyaml
+  - imbalanced-learn
+  - pyarrow

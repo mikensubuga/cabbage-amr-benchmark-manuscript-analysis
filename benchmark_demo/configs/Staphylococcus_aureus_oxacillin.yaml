@@ -1,0 +1,62 @@
+cv:
+  n_folds: 5
+  strategies:
+  - random
+  - lineage_aware
+data:
+  clusters:
+    path: ../data/clusters/Staphylococcus_aureus/poppunk_clusters_clusters.csv
+  phenotype:
+    label_column: phenotype
+    path: ../data/cohorts/Staphylococcus_aureus/oxacillin.tsv
+    positive_class: resistant
+  representations:
+  - name: gene_pa
+    path: ../data/representations/Staphylococcus_aureus/gene_pa/gene_pa_matrix.tsv.gz
+  - name: gene_cn
+    path: ../data/representations/Staphylococcus_aureus/gene_cn/gene_cn_matrix.tsv.gz
+  - name: variants
+    path: ../data/representations/Staphylococcus_aureus/variants/snp_matrix.raw.tsv.gz
+evaluation:
+  metrics:
+  - accuracy
+  - precision
+  - recall
+  - f1
+  - f1_macro
+  - auroc
+  - auprc
+  - mcc
+  - specificity
+  resampling: null
+experiment:
+  antibiotic: oxacillin
+  name: Staphylococcus_aureus_oxacillin
+  random_seed: 278
+  species: Staphylococcus_aureus
+models:
+- name: random_forest
+  params:
+    max_features: sqrt
+    n_estimators: 500
+    n_jobs: -1
+  type: sklearn
+- name: sgd_log_loss
+  params:
+    alpha: 0.0001
+    average: true
+    early_stopping: true
+    loss: log_loss
+    max_iter: 50
+    n_iter_no_change: 5
+    penalty: l2
+    tol: 0.001
+  type: sklearn
+- name: lightgbm
+  params:
+    learning_rate: 0.1
+    n_estimators: 300
+    n_jobs: -1
+    num_leaves: 63
+    verbose: -1
+  type: sklearn

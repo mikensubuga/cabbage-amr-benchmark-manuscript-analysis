@@ -90,6 +90,12 @@ tables/                    every statistic reported in the text, one TSV per ana
   `scripts/fetch_data.sh` downloads the archive (or takes the path of a downloaded copy), unpacks it over this folder
   and checks every file against `DATA_MANIFEST.tsv` (MD5) with `scripts/check_data.py`.
 
+## Retraining the models
+
+`benchmark_demo/` retrains LightGBM, SGD logistic regression and random forest with the benchmark pipeline on the
+19 *S. aureus* and *N. gonorrhoeae* cohorts (gene features and short variants) and compares every prediction with
+the published one; see `benchmark_demo/README.md`.
+
 ## Upstream steps (not run here)
 
 Assembly selection, phenotype curation, feature generation (Snippy short variants, unitigs, PanTA pangenomes), model training and

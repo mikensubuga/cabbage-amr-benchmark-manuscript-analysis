@@ -17,3 +17,9 @@ logs/
 .venv/
 __pycache__/
 .DS_Store
+
+# Benchmark demo: data from Zenodo, pipeline clone and outputs
+benchmark_demo/data/
+benchmark_demo/CABBAGE_analyses/
+benchmark_demo/results/
+benchmark_demo/logs/
