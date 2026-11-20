@@ -16,3 +16,4 @@ supp	7	supp/figS_breakpoint_robustness	FigS_breakpoint_robustness	Robustness of 
 supp	8	supp/figS_breakpoint_extra	FigS_breakpoint_extra	Persistent errors, predicted probability and ResFinder calls by MIC position
 supp	9	supp/figS_borderline_training	FigS_borderline_training	Training without borderline isolates
 supp	10	supp/figS_learning_curves	FigS_learning_curves	Learning curves on unseen strains
+supp	11	supp/figS_data_selection	FigS_data_selection	Selection of the benchmark data

@@ -52,7 +52,7 @@ echo "== 3. figures (R) =="
 for r in fig2_overview main_fig_representation main_fig_markers fig5_catalogue main_fig_clinical_breakpoint \
          main_fig_limits figS_label_sources figS_paired_differences figS_representation_by_species \
          figS_marker_stability figS_marker_identity figS_shap_agreement figS_breakpoint_robustness \
-         figS_breakpoint_extra figS_borderline_training figS_learning_curves; do
+         figS_breakpoint_extra figS_borderline_training figS_learning_curves figS_data_selection; do
   step "$RS" "R/$r.R"
 done
 step "$PY" scripts/export_numbered_figures.py

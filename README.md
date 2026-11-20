@@ -39,7 +39,7 @@ without it.
 | Fig. 5 | `R/fig5_catalogue.R` |
 | Fig. 6 | `R/main_fig_clinical_breakpoint.R` |
 | Fig. 7 | `R/main_fig_limits.R` |
-| Supplementary Figs 1–10 | `R/figS_*.R` (numbers in `R/figure_numbering.tsv`) |
+| Supplementary Figs 1–11 | `R/figS_*.R` (numbers in `R/figure_numbering.tsv`) |
 | Statistics quoted in the text | `tables/*.tsv` (Python scripts 01–62 and the models in `R/*_glmm.R`, `R/*_mixed_model.R`) |
 
 The figure scripts write to a working folder, `build/`; `scripts/export_numbered_figures.py` then copies each
