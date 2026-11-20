@@ -107,6 +107,7 @@ ra = d[(d.y_true == 1)].assign(at_bp=lambda x: x.k == 1, multi=lambda x: x.n_det
 tests.append(("All classes resistant: >=2 determinants at +1 vs >= +3", *mh(ra[(ra.k == 1) | (ra.k >= 3)], "at_bp", "multi")))
 e2 = ra[ra.k == 1].assign(nodet=lambda x: x.n_det == 0, err=lambda x: x.consensus_error.astype(bool))
 tests.append(("All classes resistant at +1: persistent error, no determinant vs any", *mh(e2, "nodet", "err")))
+e2[["species", "antibiotic", "sample_id", "nodet", "err"]].to_parquet(ROOT / "data/derived/bg_resistant_at_breakpoint.parquet", index=False)  # read by 58
 tt = pd.DataFrame(tests, columns=["test", "cohorts", "mh_or", "lo", "hi", "cmh_p", "breslow_day_p"])
 tt.to_csv(ROOT / "tables/BG_tests.tsv", sep="\t", index=False)
 

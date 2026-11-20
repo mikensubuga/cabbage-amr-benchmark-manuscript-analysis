@@ -1,5 +1,5 @@
 # R6 robustness: within-cohort binomial GLMM for persistent misclassification
-#   persistent_error ~ near_breakpoint + label + AST method + source database + collection era + (1 | cohort)
+#   persistent_error ~ near_breakpoint + label + AST method + source database + collection era + (1 | species) + (1 | cohort)
 # and the same for LightGBM error. Isolates with an informative MIC (data/derived/isolate_error_floor_robust.parquet).
 suppressPackageStartupMessages({library(arrow); library(dplyr); library(lme4)})
 f <- read_parquet("data/derived/isolate_error_floor_robust.parquet",
@@ -16,7 +16,7 @@ f <- read_parquet("data/derived/isolate_error_floor_robust.parquet",
          era = relevel(factor(cut(yr, c(-Inf, 2009, 2014, 2019, Inf), c("<2010", "2010-14", "2015-19", "2020+")),
                               exclude = NULL), "2015-19"))
 fit <- function(outcome) {
-  m <- glmer(reformulate(c("near", "label", "method", "db", "era", "(1 | cohort)"), outcome), family = binomial, data = f,
+  m <- glmer(reformulate(c("near", "label", "method", "db", "era", "(1 | species)", "(1 | cohort)"), outcome), family = binomial, data = f,
              control = glmerControl(optimizer = "bobyqa", calc.derivs = FALSE), nAGQ = 0)
   co <- summary(m)$coefficients
   data.frame(outcome = outcome, term = rownames(co), OR = exp(co[, 1]),

@@ -35,7 +35,7 @@ for s in 01_build_analysis_table 10_A1_representation_equivalence 20_C_lineage_g
          36_learning_curve_summary 37_fold_metric_sensitivity 38_borderline_unitigs 40_E_clinical_errors \
          40_shap_feature_identity 41_shap_vs_kover 42_shap_unexplained_errors 43_shap_beeswarm_data \
          44_unexplained_clustering 46_determinant_training_support 47_supp_data_candidate_markers \
-         52_F_determinant_gradient 55_where_resistance_missed 56_F_stats_tests 57_W_stats_tests 60_metric_robustness; do
+         52_F_determinant_gradient 55_where_resistance_missed 56_F_stats_tests 58_mh_bootstrap 57_W_stats_tests 60_metric_robustness; do
   step "$PY" "scripts/$s.py"
 done
 

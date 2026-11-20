@@ -28,7 +28,7 @@ def mh(t):
     return num / den if den else np.nan
 
 
-def test(df, out, exp, name, nboot=500):
+def test(df, out, exp, name, nboot=2000):
     t = tables(df, out, exp)
     or_, lo, hi, p, bd = mh_full(t)
     # species-cluster bootstrap over cohorts
