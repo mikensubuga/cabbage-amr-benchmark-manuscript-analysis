@@ -48,6 +48,14 @@ step "$PY" scripts/61_random_vs_lineage_companion.py
 step "$PY" scripts/62_tb_sublineage_relatedness.py
 step "$PY" scripts/63_table1_datasets.py
 
+echo "== 2b. review round 1 (review_r1/; Fig. 2d reads RR1_04) =="
+mkdir -p review_r1/tables
+for s in RR1_01_representation_gaps.py RR1_02_A1_mixed_model.R RR1_03_match_models.R RR1_04_variance.R \
+         RR1_05_fig4c_by_representation.py RR1_06_lineage_only_baseline.py RR1_07_capped_cohorts.py RR1_07_capped_lmm.R \
+         RR1_09_precap_counts.py; do
+  [[ $s == *.R ]] && step "$RS" "review_r1/scripts/$s" || step "$PY" "review_r1/scripts/$s"
+done
+
 echo "== 3. figures (R) =="
 for r in fig2_overview main_fig_representation main_fig_markers fig5_catalogue main_fig_clinical_breakpoint \
          main_fig_limits figS_label_sources figS_paired_differences figS_representation_by_species \
