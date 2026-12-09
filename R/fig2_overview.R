@@ -4,7 +4,7 @@
 # (a) cohort map: cohorts per species by data tier (next to the species names) and species x drug class
 # (b) all 16 configurations (model x representation): median and IQR of F1-macro, random vs strain-grouped CV
 # (c) LightGBM (unitigs) F1-macro per cohort by species, random vs strain-grouped CV
-# (d) where variation in performance comes from (variance components, grouped)
+# (d) where variation in performance comes from (variance components; symmetric grouping from review_r1/scripts/RR1_04_variance.R)
 #     (dot size = isolate-drug pairs, colour = median % resistant, number = cohorts)
 # No titles; panel descriptions are in manuscript/figure_legends.md.
 suppressPackageStartupMessages({library(arrow); library(dplyr); library(tidyr); library(ggplot2); library(patchwork); library(ggbeeswarm)})
@@ -97,21 +97,28 @@ pall <- ggplot(allc, aes(m, cfg, group = cv_strategy)) +
   labs(x = "F1-macro (median and IQR across 150 cohorts)", y = NULL) +
   theme_cabbage() + theme(axis.text.y = element_text(size = 6), panel.grid.major.x = element_line(colour = "grey90", linewidth = 0.3))
 
-# ---- (d) variance components -------------------------------------------------
-vc <- read.delim("tables/R1_variance_components.tsv") |>
-  mutate(group = case_when(grepl("cv_strategy", component) ~ "Evaluation scheme\n(random vs strain-grouped)",
-                           component %in% c("cohort:representation", "cohort:model") ~ "Method × cohort",
-                           component %in% c("model", "representation", "representation:model") ~ "Method\n(model, representation)",
-                           component %in% c("species", "cohort") ~ "What is predicted\n(species, cohort)",
-                           TRUE ~ "Fold-to-fold")) |>
-  group_by(group) |> summarise(share = sum(share)) |> arrange(share) |> mutate(group = factor(group, group))
+# ---- (d) variance components (review round 1: symmetric grouping) -------------------------
+# Source: review_r1/tables/RR1_Fig2d_source_data.tsv (RR1_04_variance.R). Each factor's share includes its interaction
+# with the cohort; representation x model and evaluation x (representation, model) are shown separately.
+lab_d <- c("Evaluation scheme (main + x cohort)" = "Evaluation scheme\n(random vs strain-grouped)",
+           "Representation (main + x cohort)" = "Representation",
+           "Model (main + x cohort)" = "Model",
+           "What is predicted (species, cohort)" = "What is predicted\n(species, cohort)",
+           "Evaluation x method" = "Evaluation scheme ×\nrepresentation, model",
+           "Representation x model" = "Representation × model",
+           "Residual" = "Residual")
+vc <- read.delim("review_r1/tables/RR1_Fig2d_source_data.tsv", check.names = FALSE) |>
+  transmute(group = unname(lab_d[group]), share = f1_macro) |>
+  arrange(share) |> mutate(group = factor(group, group))
+stopifnot(!anyNA(vc$group), abs(sum(vc$share) - 1) < 1e-9)
+n_cells <- read.delim("review_r1/tables/RR1_04_variance_components.tsv") |> filter(metric == "f1_macro") |> pull(n_cells) |> unique()
 pc <- ggplot(vc, aes(share, group)) +
-  geom_col(aes(fill = grepl("Evaluation", group)), width = 0.62, show.legend = FALSE) +
+  geom_col(aes(fill = grepl("^Evaluation scheme\n", group)), width = 0.62, show.legend = FALSE) +
   scale_fill_manual(values = c(`TRUE` = col_lineage, `FALSE` = col_neutral_light)) +
   geom_text(aes(label = scales::percent(share, accuracy = 1)), hjust = -0.2, size = 2.4, colour = "grey15") +
-  scale_x_continuous(labels = scales::percent, limits = c(0, 0.47), expand = expansion(mult = c(0, 0))) +
+  scale_x_continuous(labels = scales::percent, limits = c(0, 0.42), expand = expansion(mult = c(0, 0))) +
   labs(x = "Share of variance in F1-macro", y = NULL,
-       subtitle = sprintf("Sources of variation in F1-macro\n(%s cells; crossed random effects)", scales::comma(read.delim("tables/R1_variance_components.tsv")$n_cells[1]))) +
+       subtitle = sprintf("Sources of variation in F1-macro\n(%s cells; crossed random effects)", scales::comma(n_cells))) +
   theme_cabbage() + theme(panel.grid.major.x = element_line(colour = "grey90", linewidth = 0.3), axis.text.y = element_text(size = 6.5))
 
 pall <- pall + guides(shape = guide_legend(order = 2, override.aes = list(fill = c("white", "grey40"), colour = "grey20")),

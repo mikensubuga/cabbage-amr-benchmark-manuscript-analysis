@@ -41,6 +41,7 @@ without it.
 | Fig. 7 | `R/main_fig_limits.R` |
 | Supplementary Figs 1–11 | `R/figS_*.R` (numbers in `R/figure_numbering.tsv`) |
 | Statistics quoted in the text | `tables/*.tsv` (Python scripts 01–62 and the models in `R/*_glmm.R`, `R/*_mixed_model.R`) |
+| Review round 1 analyses (Fig. 2d variance grouping, results without *M. tuberculosis*, Fig. 4c by mechanism, strain-grouped lineage-only baseline, capped cohorts, counts before capping) | `review_r1/scripts/RR1_*` → `review_r1/tables/RR1_*.tsv` |
 
 The figure scripts write to a working folder, `build/`; `scripts/export_numbered_figures.py` then copies each
 figure to `figures/` under its manuscript number (PNG, SVG, PDF) and `run_all.sh` removes `build/`. Scripts named
@@ -70,11 +71,13 @@ amr_benchmark_results_v2/  the parts of the frozen benchmark release that are re
                            Kover rules per fold
 handover/, pilot/          inputs to and results of two HPC side analyses (feature annotation; training without
                            borderline isolates)
+review_r1/scripts/         analyses added in review round 1 (RR1_01–RR1_09; see Notes)
 
 outputs (written by run_all.sh)
 figures/                   every figure, named as in the manuscript
 manuscript_tables/         Table 1, Supplementary Data 1 and 2
 tables/                    every statistic reported in the text, one TSV per analysis
+review_r1/tables/          the review-round-1 statistics (RR1_*.tsv); Fig. 2d reads RR1_Fig2d_source_data.tsv
 ```
 
 ## Notes
@@ -89,6 +92,17 @@ tables/                    every statistic reported in the text, one TSV per ana
   ([doi:10.5281/zenodo.24140886](https://doi.org/10.5281/zenodo.24140886));
   `scripts/fetch_data.sh` downloads the archive (or takes the path of a downloaded copy), unpacks it over this folder
   and checks every file against `DATA_MANIFEST.tsv` (MD5) with `scripts/check_data.py`.
+
+- **Review round 1.** `run_all.sh` step 2b runs `review_r1/scripts/` after the models and before the figures:
+  RR1_01–02 representation gaps and the mechanism × representation mixed model, also without *M. tuberculosis*;
+  RR1_03 matched-representation models and the Fig. 4c known-determinant model (with and without *M. tuberculosis*;
+  the acquired/mutational-only fit is a post-hoc sensitivity analysis); RR1_04 variance components with each factor's
+  interaction with the cohort grouped with that factor (Fig. 2d); RR1_05 Fig. 4c shares by mechanism and
+  representation; RR1_06 the lineage-only baseline under both schemes; RR1_07 capped (46) versus other cohorts
+  (Wilcoxon rank-sum and linear mixed models with species as random intercept) and the learning-curve cohorts' training
+  size relative to the cohort before capping; RR1_09 labels (and, when
+  `amr_benchmark_results_v2/metadata/sample_ast_methods.tsv.gz` is present, genomes) before capping. The genome count
+  needs that file, which is not in the Zenodo archive.
 
 ## Retraining the models
 
