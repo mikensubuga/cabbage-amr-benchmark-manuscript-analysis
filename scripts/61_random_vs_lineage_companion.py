@@ -1,4 +1,4 @@
-"""Supplementary companion table: every headline Results number under lineage-aware and random CV.
+"""Supplementary companion table: every headline Results number under strain-grouped and random CV.
 
 The Results report lineage-aware CV from section 2 onwards; this table gives the random-CV value for each
 headline number so that nothing reported is lost. Inputs are the analysis tables written by earlier scripts.
@@ -13,7 +13,7 @@ rows = []
 
 def add(section, quantity, vals, unit=""):
     rows.append({"section": section, "quantity": quantity, "unit": unit,
-                 "lineage_aware": vals["lineage_aware"], "random": vals["random"]})
+                 "strain_grouped": vals["lineage_aware"], "random": vals["random"]})
 
 
 # ---- Section 1: overall performance (LightGBM, unitigs) and the 16 configurations
