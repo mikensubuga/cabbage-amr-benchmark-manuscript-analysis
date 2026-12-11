@@ -1,4 +1,4 @@
-"""Q7: training without borderline-MIC isolates, LightGBM with UNITIGS (server run, tiers 1-2: six species, E. coli pending).
+"""Training without borderline-MIC isolates, LightGBM with unitigs (six species; E. coli excluded).
 
 Same design and outcomes as the gene copy-number pilot (pilot/borderline_training/scripts/03_summarise.py):
   A = release LightGBM-unitigs model (all training isolates; predictions_long), C = clear-MIC training isolates only,

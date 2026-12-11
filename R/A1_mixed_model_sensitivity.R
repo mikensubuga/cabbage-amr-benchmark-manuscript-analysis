@@ -1,10 +1,10 @@
-# RR1_02: representation x mechanism mixed model (review round 1, point M1). Copy of R/A1_mixed_model.R
+# Representation x mechanism mixed model with and without M. tuberculosis (extends R/A1_mixed_model.R,
 # (first block only). LightGBM, F1-macro ~ representation * mechanism + (1|species) + (1|cohort), per CV scheme,
 # on the full data (reproduction check: strain-grouped interaction F(6, 441) = 80.8) and without M. tuberculosis.
-# Reads data/derived/analysis_cells.parquet (read-only). Writes only to review_r1/tables/.
+# Reads data/derived/analysis_cells.parquet. Writes tables/S_A1_*.tsv.
 suppressPackageStartupMessages({library(arrow); library(dplyr); library(lmerTest); library(emmeans)})
-W <- normalizePath(file.path(dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))), "..", ".."))
-OUT <- file.path(W, "review_r1", "tables")
+W <- normalizePath(file.path(dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))), ".."))
+OUT <- file.path(W, "tables")
 cells <- read_parquet(file.path(W, "data/derived/analysis_cells.parquet")) |>
   filter(model == "lightgbm") |>
   mutate(representation = factor(representation, c("unitigs", "gene_cn", "gene_pa", "variants")),
@@ -27,5 +27,5 @@ for (subset in c("full", "noMtb")) for (cv in c("random", "lineage_aware")) {
   print(s[, c("contrast", "mechanism", "estimate", "lower.CL", "upper.CL", "p.value")], digits = 3)
   ctr[[paste(subset, cv)]] <- s
 }
-write.table(bind_rows(anov), file.path(OUT, "RR1_02_A1_anova.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)
-write.table(bind_rows(ctr), file.path(OUT, "RR1_02_A1_contrasts.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)
+write.table(bind_rows(anov), file.path(OUT, "S_A1_anova.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)
+write.table(bind_rows(ctr), file.path(OUT, "S_A1_contrasts.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)

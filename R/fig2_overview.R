@@ -1,10 +1,10 @@
-# Fig 1 (draft): benchmark overview.
-# Fig 1 is the hand-drawn study-design schematic on its own (build/fig1/Fig1_study_design.png, from draw.io).
+# Fig. 2: benchmark overview.
+# Fig. 1 is the study-design schematic (data/Fig1_study_design.png).
 # This script makes Fig 2 (overview of results):
 # (a) cohort map: cohorts per species by data tier (next to the species names) and species x drug class
 # (b) all 16 configurations (model x representation): median and IQR of F1-macro, random vs strain-grouped CV
 # (c) LightGBM (unitigs) F1-macro per cohort by species, random vs strain-grouped CV
-# (d) where variation in performance comes from (variance components; symmetric grouping from review_r1/scripts/RR1_04_variance.R)
+# (d) where variation in performance comes from (variance components; symmetric grouping from R/variance_decomposition_symmetric.R)
 #     (dot size = isolate-drug pairs, colour = median % resistant, number = cohorts)
 # No titles; panel descriptions are in manuscript/figure_legends.md.
 suppressPackageStartupMessages({library(arrow); library(dplyr); library(tidyr); library(ggplot2); library(patchwork); library(ggbeeswarm)})
@@ -97,8 +97,8 @@ pall <- ggplot(allc, aes(m, cfg, group = cv_strategy)) +
   labs(x = "F1-macro (median and IQR across 150 cohorts)", y = NULL) +
   theme_cabbage() + theme(axis.text.y = element_text(size = 6), panel.grid.major.x = element_line(colour = "grey90", linewidth = 0.3))
 
-# ---- (d) variance components (review round 1: symmetric grouping) -------------------------
-# Source: review_r1/tables/RR1_Fig2d_source_data.tsv (RR1_04_variance.R). Each factor's share includes its interaction
+# ---- (d) variance components (symmetric grouping) ----------------------------------------
+# Source: tables/Fig2d_source_data.tsv (R/variance_decomposition_symmetric.R). Each factor's share includes its interaction
 # with the cohort; representation x model and evaluation x (representation, model) are shown separately.
 lab_d <- c("Evaluation scheme (main + x cohort)" = "Evaluation scheme\n(random vs strain-grouped)",
            "Representation (main + x cohort)" = "Representation",
@@ -107,11 +107,11 @@ lab_d <- c("Evaluation scheme (main + x cohort)" = "Evaluation scheme\n(random v
            "Evaluation x method" = "Evaluation scheme ×\nrepresentation, model",
            "Representation x model" = "Representation × model",
            "Residual" = "Residual")
-vc <- read.delim("review_r1/tables/RR1_Fig2d_source_data.tsv", check.names = FALSE) |>
+vc <- read.delim("tables/Fig2d_source_data.tsv", check.names = FALSE) |>
   transmute(group = unname(lab_d[group]), share = f1_macro) |>
   arrange(share) |> mutate(group = factor(group, group))
 stopifnot(!anyNA(vc$group), abs(sum(vc$share) - 1) < 1e-9)
-n_cells <- read.delim("review_r1/tables/RR1_04_variance_components.tsv") |> filter(metric == "f1_macro") |> pull(n_cells) |> unique()
+n_cells <- read.delim("tables/Fig2d_variance_components.tsv") |> filter(metric == "f1_macro") |> pull(n_cells) |> unique()
 pc <- ggplot(vc, aes(share, group)) +
   geom_col(aes(fill = grepl("^Evaluation scheme\n", group)), width = 0.62, show.legend = FALSE) +
   scale_fill_manual(values = c(`TRUE` = col_lineage, `FALSE` = col_neutral_light)) +

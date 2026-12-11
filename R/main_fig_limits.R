@@ -1,8 +1,8 @@
-# Main Fig 7 (consolidated 2026-10-22): what limits prediction on unseen strains = old Fig 8 + old Fig 6c.
+# Fig. 7: what limits prediction on unseen strains.
 # (a) attribution of missed resistant isolates                     <- R/panels_limits.R pa
 # (b) learning curves for five cohorts (four patterns + S. pneumoniae penicillin, the largest strain-diversity effect);
 #     all 12 cohorts and their summaries are in Supp Fig 10        <- R/panels_limits.R pb, redrawn for five cohorts
-# (c) VME vs number of resistant isolates (old 6c)                 <- R/panels_clinical.R pcx
+# (c) VME vs number of resistant isolates                          <- R/panels_clinical.R pcx
 # (d) predicted probability by isolate group                       <- R/panels_limits.R pc
 # (e) strain concentration of missed isolates                      <- R/panels_limits.R pd
 suppressPackageStartupMessages({library(ggplot2); library(patchwork); library(dplyr)})

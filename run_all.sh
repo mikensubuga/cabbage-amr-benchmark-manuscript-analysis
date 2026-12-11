@@ -9,7 +9,13 @@
 # Data 1-2), tables/ (every statistic), data/derived/ (intermediate files). Working figure files go to build/, removed at the end.
 set -euo pipefail
 cd "$(dirname "$0")"
-export LC_ALL=en_GB.UTF-8 LANG=en_GB.UTF-8   # else R reads UTF-8 literals as bytes and −, ≥, ≤, β render as "..."
+# Use a UTF-8 locale so R preserves symbols (−, ≥, ≤, β) across macOS and Linux
+for loc in en_GB.UTF-8 C.UTF-8 en_US.UTF-8; do
+  if locale -a 2>/dev/null | grep -qi "^${loc%.UTF-8}\.utf-\?8$"; then
+    export LC_ALL="$loc" LANG="$loc"
+    break
+  fi
+done
 PY="${PYTHON:-python3}"
 RS="${RSCRIPT:-Rscript}"
 LOG=logs; mkdir -p "$LOG"
@@ -39,22 +45,18 @@ for s in 01_build_analysis_table 10_A1_representation_equivalence 20_C_lineage_g
   step "$PY" "scripts/$s.py"
 done
 
-echo "== 2. statistical models (R) =="
+echo "== 2. statistical models and sensitivity analyses =="
 for r in A1_mixed_model C_mixed_model E_vme_drivers R1_variance_decomposition metric_robustness_models shap_glmm \
-         W_vme_glmm F_error_floor_glmm panels_representation panels_lineage; do  # the last two write tables read by 61
+         W_vme_glmm F_error_floor_glmm panels_representation panels_lineage \
+         A1_mixed_model_sensitivity C_match_models_sensitivity variance_decomposition_symmetric; do
   step "$RS" "R/$r.R"
 done
-step "$PY" scripts/61_random_vs_lineage_companion.py
-step "$PY" scripts/62_tb_sublineage_relatedness.py
-step "$PY" scripts/63_table1_datasets.py
-
-echo "== 2b. review round 1 (review_r1/; Fig. 2d reads RR1_04) =="
-mkdir -p review_r1/tables
-for s in RR1_01_representation_gaps.py RR1_02_A1_mixed_model.R RR1_03_match_models.R RR1_04_variance.R \
-         RR1_05_fig4c_by_representation.py RR1_06_lineage_only_baseline.py RR1_07_capped_cohorts.py RR1_07_capped_lmm.R \
-         RR1_09_precap_counts.py; do
-  [[ $s == *.R ]] && step "$RS" "review_r1/scripts/$s" || step "$PY" "review_r1/scripts/$s"
+for s in 61_random_vs_lineage_companion 62_tb_sublineage_relatedness 63_table1_datasets \
+         65_representation_gaps_sensitivity 66_fig4c_by_representation 67_strain_only_baseline \
+         68_capped_cohorts 69_precap_counts; do
+  step "$PY" "scripts/$s.py"
 done
+step "$RS" "R/capped_cohorts_lmm.R"
 
 echo "== 3. figures (R) =="
 for r in fig2_overview main_fig_representation main_fig_markers fig5_catalogue main_fig_clinical_breakpoint \

@@ -1,4 +1,4 @@
-# RR1_03: matched-representation models (review round 1, points M1 and M4). Copy of R/C_mixed_model.R,
+# Matched-representation models with and without M. tuberculosis (extends R/C_mixed_model.R,
 # models (2) and (5) only.
 #  (2) loss on unseen strains: gap ~ match * model + imb + log_n + (1|species) + (1|cohort)
 #      full data (reproduction check: matched - mismatched = -0.115 LightGBM, -0.114 Kover, -0.104 random forest, -0.039 SGD)
@@ -6,10 +6,10 @@
 #  (5) Fig. 4c: Kover top rule is a known determinant ~ match + rep + (1|species) + (1|cohort), binomial GLMM, strain-grouped
 #      full data (reproduction check: OR 43.8, 95% CI 29.9-64.1; 1,739 vs 911 folds; 54.6% vs 13.9%),
 #      without M. tuberculosis, and (POST-HOC SENSITIVITY) acquired and mutational cohorts only.
-# Reads tables/C_matched_gaps.tsv and tables/C_kover_marker_known.tsv (read-only). Writes only to review_r1/tables/.
+# Reads tables/C_matched_gaps.tsv and tables/C_kover_marker_known.tsv. Writes tables/S_*.tsv.
 suppressPackageStartupMessages({library(dplyr); library(lmerTest); library(emmeans); library(lme4)})
-W <- normalizePath(file.path(dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))), "..", ".."))
-OUT <- file.path(W, "review_r1", "tables")
+W <- normalizePath(file.path(dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))), ".."))
+OUT <- file.path(W, "tables")
 MTB <- "Mycobacterium_tuberculosis"
 MATCH <- list(acquired = c("gene_pa", "gene_cn", "unitigs"), mutational = c("variants", "unitigs"), mixed = "unitigs")
 
@@ -31,7 +31,7 @@ for (subset in c("full", "noMtb")) {
   print(e2[, c("model", "contrast", "estimate", "lower.CL", "upper.CL", "p.value")], digits = 3)
   gap_out[[subset]] <- e2
 }
-write.table(bind_rows(gap_out), file.path(OUT, "RR1_03_gap_match_contrast.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)
+write.table(bind_rows(gap_out), file.path(OUT, "S_gap_match_contrast.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)
 
 # ---- (5) Fig. 4c ------------------------------------------------------------------------------------------------
 kk <- read.delim(file.path(W, "tables/C_kover_marker_known.tsv")) |> filter(!is.na(top), top != "", cv == "lineage_aware") |>
@@ -65,10 +65,10 @@ k_out <- lapply(fits, function(f) {
 k_out <- do.call(rbind, k_out)
 cat("\n==== (5) Fig. 4c: marginal shares and cohort-adjusted odds ratio (match + rep + species + cohort) ====\n")
 print(k_out, digits = 3, row.names = FALSE)
-write.table(k_out, file.path(OUT, "RR1_03_fig4c_known_determinant.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)
+write.table(k_out, file.path(OUT, "S_fig4c_known_determinant.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)
 
 # split of the mismatched folds by mechanism (descriptive)
 split <- kk |> filter(!is.na(mechanism), mechanism != "") |> group_by(match, mechanism) |>
   summarise(folds = n(), share = mean(known), known = sum(known), .groups = "drop")
 print(as.data.frame(split), digits = 3)
-write.table(split, file.path(OUT, "RR1_03_fig4c_split_by_mechanism.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)
+write.table(split, file.path(OUT, "S_fig4c_split_by_mechanism.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)

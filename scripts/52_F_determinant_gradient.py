@@ -1,6 +1,6 @@
-"""R6 biology check: number of AMRFinderPlus determinants of the drug's class per isolate, by MIC
-position relative to the breakpoint. If MIC behaves as a quantitative trait, isolates just above the
-breakpoint should carry fewer / weaker determinants than isolates far above it.
+"""Drug-class determinant diagnostic: number of AMRFinderPlus determinants of the drug's class per isolate,
+by MIC position relative to the breakpoint (includes intrinsic genes and M. tuberculosis; Fig. 6f instead
+uses drug-level determinants with intrinsic elements removed from scripts/30_breakpoint_genotypes.py).
 Class mapping: drug_class_broad -> AMRFinderPlus 'Class' tokens. Output: tables/F_determinants_by_k.tsv"""
 from pathlib import Path
 import numpy as np, pandas as pd
