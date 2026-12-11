@@ -1,10 +1,10 @@
-"""RR1_01: representation gaps (review round 1, point M1). Copy of scripts/10_A1_representation_equivalence.py.
+"""Representation gaps with and without M. tuberculosis (extends scripts/10_A1_representation_equivalence.py).
 
 Reads (read-only): data/derived/analysis_cells.parquet, data/derived/cohort_covariates.tsv (v5 mechanism labels).
-Writes only to review_r1/tables/:
-  RR1_01_group_tests_full.tsv     the original pooled/species/class tests, same seed and call order (reproduction check)
-  RR1_01_group_tests_noMtb.tsv    the same tests with M. tuberculosis removed
-  RR1_01_species_gaps.tsv         per-species median gap from unitigs (LightGBM, all mechanisms, both CV schemes, no n filter)
+Writes to tables/:
+  S_representation_gaps_full.tsv     pooled/species/class tests, same seed and call order
+  S_representation_gaps_noMtb.tsv    the same tests with M. tuberculosis removed
+  S_representation_gaps_species.tsv  per-species median gap from unitigs (LightGBM, all mechanisms, both CV schemes, no n filter)
 The pooled_v3labels layer of the original is left out (v5 labels only); it ran after the pooled layer, so it does not change
 the random-number sequence used for the pooled results.
 """
@@ -16,9 +16,9 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-W = Path(__file__).resolve().parents[2]            # repository root
+W = Path(__file__).resolve().parents[1]            # repository root
 DER = W / "data" / "derived"
-OUT = W / "review_r1" / "tables"
+OUT = W / "tables"
 OUT.mkdir(parents=True, exist_ok=True)
 DELTA = 0.02
 REPS = ["unitigs", "gene_cn", "gene_pa", "variants"]
@@ -96,9 +96,9 @@ def main():
     D = pd.concat([deltas(lg, "lightgbm"), deltas(best, "best_of_4")]).merge(cov, on=["species", "antibiotic"])
 
     full = group_tests(D)
-    full.to_csv(OUT / "RR1_01_group_tests_full.tsv", sep="\t", index=False)
+    full.to_csv(OUT / "S_representation_gaps_full.tsv", sep="\t", index=False)
     nomtb = group_tests(D[D.species != MTB])
-    nomtb.to_csv(OUT / "RR1_01_group_tests_noMtb.tsv", sep="\t", index=False)
+    nomtb.to_csv(OUT / "S_representation_gaps_noMtb.tsv", sep="\t", index=False)
 
     # per-species medians, LightGBM, every mechanism, no minimum n; sign convention: other - unitigs (negative = below unitigs)
     L = D[D.model_sel == "lightgbm"].copy()
@@ -109,7 +109,7 @@ def main():
                  n_above_plus_0_02=("other_minus_unitigs", lambda x: int((x > DELTA).sum())))
             .reset_index())
     sp["comparison"] = sp.comparison.str.replace("unitigs - ", "", regex=False) + " - unitigs"
-    sp.to_csv(OUT / "RR1_01_species_gaps.tsv", sep="\t", index=False)
+    sp.to_csv(OUT / "S_representation_gaps_species.tsv", sep="\t", index=False)
 
     key = lambda r: r[(r.layer == "pooled") & (r.model_sel == "lightgbm") & (r.cv_strategy == "lineage_aware")]
     cols = ["comparison", "mechanism", "n", "n_species", "median", "ci_lo", "ci_hi", "p_wilcoxon_holm", "p_tost_holm", "equivalent"]

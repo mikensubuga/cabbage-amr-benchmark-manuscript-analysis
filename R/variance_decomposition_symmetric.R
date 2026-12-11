@@ -1,14 +1,14 @@
-# RR1_04: variance decomposition regrouped symmetrically (review round 1, point M3). Copy of
-# R/R1_variance_decomposition.R and the grouping in R/metric_robustness_models.R.
+# Variance decomposition regrouped symmetrically across metrics (extends R/R1_variance_decomposition.R
+# and the grouping in R/metric_robustness_models.R).
 # Same crossed random-effects model per metric; the components are then grouped two ways:
 #   published grouping (reproduction check, F1-macro: evaluation 42%, method 17%, cohort/species 16%, residual 11%,
 #     cohort x method 14%)
 #   symmetric grouping: each factor with its cohort interaction; representation and model on separate lines;
 #     evaluation x method shown as its own line rather than assigned to either side.
-# Reads data/derived/metric_cells.parquet and analysis_cells.parquet (read-only). Writes only to review_r1/tables/.
+# Reads data/derived/metric_cells.parquet. Writes tables/Fig2d_*.tsv.
 suppressPackageStartupMessages({library(arrow); library(dplyr); library(lme4); library(tidyr)})
-W <- normalizePath(file.path(dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))), "..", ".."))
-OUT <- file.path(W, "review_r1", "tables")
+W <- normalizePath(file.path(dirname(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))), ".."))
+OUT <- file.path(W, "tables")
 metrics <- c("f1_macro", "balanced_accuracy", "mcc")
 cells <- read_parquet(file.path(W, "data/derived/metric_cells.parquet")) |>
   filter(model %in% c("lightgbm", "random_forest", "sgd_log_loss", "kover")) |>
@@ -35,7 +35,7 @@ comp <- bind_rows(lapply(metrics, function(m) {
     mutate(share = variance / sum(variance), metric = m, n_cells = nrow(d),
            group_published = published(component), group_symmetric = symmetric(component))
 }))
-write.table(comp, file.path(OUT, "RR1_04_variance_components.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)
+write.table(comp, file.path(OUT, "Fig2d_variance_components.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)
 
 pub <- comp |> group_by(metric, group = group_published) |> summarise(share = sum(share), .groups = "drop") |> mutate(grouping = "published")
 sym <- comp |> group_by(metric, group = group_symmetric) |> summarise(share = sum(share), .groups = "drop") |> mutate(grouping = "symmetric")
@@ -45,12 +45,12 @@ tot <- comp |> mutate(group = case_when(group_symmetric == "Evaluation scheme (m
                                         TRUE ~ NA_character_)) |>
   filter(!is.na(group)) |> group_by(metric, group) |> summarise(share = sum(share), .groups = "drop") |> mutate(grouping = "symmetric totals")
 grouped <- bind_rows(pub, sym, tot)
-write.table(grouped, file.path(OUT, "RR1_04_variance_grouped.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)
+write.table(grouped, file.path(OUT, "Fig2d_variance_grouped.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)
 
-# Fig. 2d Source Data (new file; Source_Data.xlsx is not touched): symmetric grouping, F1-macro, plus the other metrics
+# Fig. 2d Source Data: symmetric grouping across metrics
 src <- sym |> select(metric, group, share) |> pivot_wider(names_from = metric, values_from = share) |>
   arrange(-f1_macro)
-write.table(src, file.path(OUT, "RR1_Fig2d_source_data.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)
+write.table(src, file.path(OUT, "Fig2d_source_data.tsv"), sep = "\t", row.names = FALSE, quote = FALSE)
 
 cat("== components (F1-macro) ==\n"); print(filter(comp, metric == "f1_macro") |> select(component, share) |> arrange(-share), digits = 3, row.names = FALSE)
 cat("\n== grouped ==\n"); print(as.data.frame(pivot_wider(grouped, names_from = metric, values_from = share)), digits = 3, row.names = FALSE)

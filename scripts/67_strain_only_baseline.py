@@ -1,10 +1,10 @@
-"""RR1_06: lineage-only baseline under both CV schemes (review round 1, point M2). Copy of
+"""Strain-only baseline under both random and strain-grouped CV. Extends
 lineage_only_baseline() in scripts/20_C_lineage_gap.py, run on the random folds (reproduction check: median 0.642, IQR
 0.539-0.727, tables/C_lineage_only_baseline.tsv) and on the strain-grouped folds.
 Predictor: each test isolate gets the resistance prevalence of its strain (cluster) in the training folds; a strain absent
 from training gets the training prevalence (the prior); resistant if >= 0.5. F1-macro pooled over folds, as in the original;
 the fold-mean F1-macro is also given.
-Reads data/derived/predictions_long.parquet and isolate_clusters.parquet (read-only). Writes only review_r1/tables/.
+Reads data/derived/predictions_long.parquet and isolate_clusters.parquet. Writes tables/S_strain_only_*.tsv.
 """
 from pathlib import Path
 
@@ -12,8 +12,8 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import f1_score
 
-W = Path(__file__).resolve().parents[2]
-DER, OUT = W / "data" / "derived", W / "review_r1" / "tables"
+W = Path(__file__).resolve().parents[1]
+DER, OUT = W / "data" / "derived", W / "tables"
 SOURCE = {"random": ("resfinder", "unitigs"),          # as in the original script (fold assignment only)
           "lineage_aware": ("lightgbm", "unitigs")}   # folds are shared across models and representations
 
@@ -53,7 +53,7 @@ def baseline(cv):
 def main():
     res = pd.concat([baseline("random"), baseline("lineage_aware")])
     res["prior_only_f1m_analytic"] = res.majority_share / (1 + res.majority_share)
-    res.to_csv(OUT / "RR1_06_lineage_only_baseline.tsv", sep="\t", index=False)
+    res.to_csv(OUT / "S_strain_only_baseline.tsv", sep="\t", index=False)
     s = res.groupby("cv_strategy").agg(
         cohorts=("antibiotic", "size"),
         median_pooled=("lineage_only_f1m", "median"),
@@ -61,7 +61,7 @@ def main():
         median_fold_mean=("lineage_only_f1m_fold_mean", "median"),
         median_share_seen=("share_test_in_seen_cluster", "median"),
         median_analytic_prior=("prior_only_f1m_analytic", "median")).reset_index()
-    s.to_csv(OUT / "RR1_06_lineage_only_summary.tsv", sep="\t", index=False)
+    s.to_csv(OUT / "S_strain_only_summary.tsv", sep="\t", index=False)
     print(s.round(3).to_string(index=False))
     old = pd.read_csv(W / "tables" / "C_lineage_only_baseline.tsv", sep="\t")
     m = res[res.cv_strategy == "random"].merge(old[["species", "antibiotic", "lineage_only_f1m"]], on=["species", "antibiotic"], suffixes=("", "_published"))

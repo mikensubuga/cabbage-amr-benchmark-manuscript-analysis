@@ -1,13 +1,11 @@
-# Panel source for Fig. 6 (R/main_fig_clinical_breakpoint.R).
-# The figure scripts read this file up to its end with get_panels() (R/_panels.R); it saves no figure itself.
-# Fig 7: residual errors concentrate at the breakpoint (random CV throughout). Merged 2026-10-19 from the old Fig 7 and the
-# breakpoint-robustness supplementary figure (old scripts kept as R/archive_*_pre_2026-10-19.R).
+# Panel source for Fig. 6 (R/main_fig_clinical_breakpoint.R) and Supplementary Fig. 7 (R/figS_breakpoint_robustness.R).
+# The figure scripts read this file with get_panels() (R/_panels.R); it saves no figure itself.
+# Residual errors concentrate at the breakpoint (random CV throughout):
 # (a) errors by MIC position for all 16 ML configurations, LightGBM (unitigs) and ResFinder (covered cohorts only)
 # (b) LightGBM errors by MIC position scored against four labels, on the common set of isolates with all four labels
 # (c) within-cohort odds ratios of persistent error near the breakpoint across data subsets, databases and species
 # (d) persistent errors when CLSI and EUCAST interpretations of the same MIC agree or disagree (no M. tuberculosis)
-# (e) drug-level resistance determinants (scripts/drug_determinants.py; intrinsic elements removed; stricter than the class-level matching of Fig 4e) by MIC position (no M. tuberculosis)
-# Old 7b and old S5c are in R/figS_breakpoint_extra.R; old 7d (removing borderline isolates from evaluation) is text only.
+# (e) drug-level resistance determinants (scripts/drug_determinants.py; intrinsic elements removed) by MIC position (no M. tuberculosis)
 suppressPackageStartupMessages({library(arrow); library(dplyr); library(tidyr); library(ggplot2); library(patchwork)})
 source("R/theme_cabbage.R")
 sp_order <- c("Escherichia_coli", "Klebsiella_pneumoniae", "Salmonella_enterica", "Staphylococcus_aureus",

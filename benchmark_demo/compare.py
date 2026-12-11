@@ -42,12 +42,13 @@ for pred in sorted(RESULTS.glob("*/*/*/*/*/*/predictions.csv")):
 if not rows:
     sys.exit(f"no runs found under {RESULTS}")
 t = pd.DataFrame(rows)
+t["f1_diff"] = (t.f1_rerun - t.f1_published).round(4)
 t["result"] = "exact"
 t.loc[~(t.same_folds & (t.identical_calls == 100) & (t.max_prob_diff <= 1e-4)), "result"] = "differs"
-t.loc[(t.model == "random_forest") & (t.result == "differs") & t.same_folds, "result"] = "close: RF not seeded"
-t.loc[(t.model == "sgd_log_loss") & (t.representation == "variants") & (t.result == "differs") & t.same_folds,
+within_tol = t.same_folds & (t.f1_diff.abs() <= 0.05) & (t.identical_calls >= 95.0)
+t.loc[(t.model == "random_forest") & (t.result == "differs") & within_tol, "result"] = "close: RF not seeded"
+t.loc[(t.model == "sgd_log_loss") & (t.representation == "variants") & (t.result == "differs") & within_tol,
       "result"] = "close: earlier SGD code"
-t["f1_diff"] = (t.f1_rerun - t.f1_published).round(4)
 pd.set_option("display.width", 250)
 print(t.to_string(index=False))
 lgb = t.model == "lightgbm"

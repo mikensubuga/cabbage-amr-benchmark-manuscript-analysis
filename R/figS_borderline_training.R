@@ -1,7 +1,7 @@
-# Supplementary Fig. 6: does training only on isolates with a clear MIC give a better model?
-# PRIMARY (2026-10-19): LightGBM with UNITIGS (reference configuration), random CV, server run (scripts/38_borderline_unitigs.py;
+# Supplementary Fig. 9: does training only on isolates with a clear MIC give a better model?
+# LightGBM with unitigs (reference configuration), random CV (scripts/38_borderline_unitigs.py;
 # tables/BU_by_cohort.tsv); cohorts with >= 20 resistant and susceptible clear-MIC isolates in every training fold.
-# Six species; E. coli (tier 3) pending. The gene copy-number pilot (pilot/borderline_training/) is a sensitivity analysis
+# Six species (E. coli excluded). The gene copy-number pilot (pilot/borderline_training/) is a sensitivity analysis
 # reported in Supplementary Note 6.
 #   A = trained on all isolates (benchmark model); C = trained on clear-MIC isolates only;
 #   D = trained on a random set of isolates with an MIC, same size and resistant/susceptible counts as C.
